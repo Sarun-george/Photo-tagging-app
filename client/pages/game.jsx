@@ -1,7 +1,24 @@
 import gamePhotoImage from "../src/assests/City Park Festival Find-and-Seek.png";
 import GameCharacters, { characters } from "../components/game_characters";
+import { useState } from "react";
 
 function Game() {
+  const [activeTargetId, setActiveTargetId] = useState(null);
+  const [message, setMessage] = useState("");
+
+  function targetClick(targetId) {
+    setActiveTargetId(targetId);
+    setMessage("");
+  }
+
+  function characterChoice(choiceId) {
+    if (choiceId === activeTargetId) {
+      setMessage("Correct!");
+    } else {
+      setMessage("Try again");
+    }
+    setActiveTargetId(null);
+  }
   return (
     <div>
       <div className="game-header">
@@ -28,6 +45,7 @@ function Game() {
                   type="button"
                   className="character-target"
                   aria-label={`Select ${character.name}`}
+                  onClick={() => targetClick(character.id)}
                   style={{
                     left: `${(character.left / 1536) * 100}%`,
                     top: `${(character.top / 1024) * 100}%`,
@@ -36,6 +54,35 @@ function Game() {
                   }}
                 />
               ))}
+              {activeTargetId !== null && (
+                <select
+                  className="character-menu"
+                  defaultValue=""
+                  onChange={(event) =>
+                    characterChoice(Number(event.target.value))
+                  }
+                >
+                  <option value="" disabled>
+                    Choose a character
+                  </option>
+
+                  {characters.map((character) => (
+                    <option key={character.id} value={character.id}>
+                      {character.name}
+                    </option>
+                  ))}
+                </select>
+              )}
+              {message && (
+                <div
+                  className={`game-feedback ${
+                    message === "Correct!" ? "is-correct" : "is-incorrect"
+                  }`}
+                  role="status"
+                >
+                  {message}
+                </div>
+              )}
             </div>
           </div>
           <div className="game-tagging-info">
