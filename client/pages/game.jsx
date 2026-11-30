@@ -19,6 +19,24 @@ function Game() {
     }
     setActiveTargetId(null);
   }
+
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    if (activeTargetId === null) return;
+
+    function OutsideClick(event) {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setActiveTargetId(null);
+      }
+    }
+
+    document.addEventListener("pointerdown", OutsideClick);
+    return () => {
+      document.removeEventListener("pointerdown", OutsideClick);
+    };
+  }, [activeTargetId]);
+
   return (
     <div>
       <div className="game-header">
@@ -56,6 +74,7 @@ function Game() {
               ))}
               {activeTargetId !== null && (
                 <select
+                 ref={menuRef}
                   className="character-menu"
                   defaultValue=""
                   onChange={(event) =>
