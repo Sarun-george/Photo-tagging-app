@@ -1,6 +1,6 @@
 import gamePhotoImage from "../src/assests/City Park Festival Find-and-Seek.png";
 import GameCharacters, { characters } from "../components/game_characters";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 
 function Game() {
   const [activeTargetId, setActiveTargetId] = useState(null);
