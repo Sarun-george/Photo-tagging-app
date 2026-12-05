@@ -1,33 +1,63 @@
 import gamePhotoImage from "../src/assests/City Park Festival Find-and-Seek.png";
 import GameCharacters, { characters } from "../components/game_characters";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 
 function Game() {
-  const [activeTargetId, setActiveTargetId] = useState(null);
   const [message, setMessage] = useState("");
+  const [clickPosition, setClickPosition] = useState(null);
+  const closeDropdown = useCallback(() => {
+  setClickPosition(null);
+}, []);
 
-  function targetClick(targetId) {
-    setActiveTargetId(targetId);
-    setMessage("");
+  function handleMouseClick(mouseClick) {
+    const bounds = mouseClick.currentTarget.getBoundingClientRect();
+    const x = (mouseClick.clientX - bounds.left) / bounds.width;
+    const y = (mouseClick.clientY - bounds.top) / bounds.height;
+
+    setClickPosition({ x, y });
   }
 
-  function characterChoice(choiceId) {
-    if (choiceId === activeTargetId) {
-      setMessage("Correct!");
-    } else {
-      setMessage("Try again");
+ async function handleCharacterChoice(event) {
+  const characterId = Number(event.target.value);
+
+  if (clickPosition === null) return;
+
+  try {
+    const response = await fetch("http://localhost:5000/api/guesses", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        characterId,
+        x: clickPosition.x,
+        y: clickPosition.y,
+      }),
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.message || "Could not check the guess");
     }
-    setActiveTargetId(null);
+
+    setMessage(result.correct ? "Correct!" : "Try again");
+  } catch (error) {
+    console.error(error);
+    setMessage("Could not validate the guess");
+  } finally {
+    closeDropdown();
   }
+}
 
   const menuRef = useRef(null);
 
   useEffect(() => {
-    if (activeTargetId === null) return;
+    if (clickPosition === null) return;
 
     function OutsideClick(event) {
       if (menuRef.current && !menuRef.current.contains(event.target)) {
-        setActiveTargetId(null);
+        closeDropdown();
       }
     }
 
@@ -35,7 +65,7 @@ function Game() {
     return () => {
       document.removeEventListener("pointerdown", OutsideClick);
     };
-  }, [activeTargetId]);
+  }, [clickPosition]);
 
   return (
     <div>
@@ -56,25 +86,33 @@ function Game() {
               <GameCharacters />
             </div>
             <div className="game-photo-1">
-              <img src={gamePhotoImage} alt="City park festival scene" />
-              {characters.map((character) => (
-                <button
-                  key={character.id}
-                  type="button"
-                  className="character-target"
-                  aria-label={`Select ${character.name}`}
-                  onClick={() => targetClick(character.id)}
-                  style={{
-                    left: `${(character.left / 1536) * 100}%`,
-                    top: `${(character.top / 1024) * 100}%`,
-                    width: `${(character.width / 1536) * 100}%`,
-                    height: `${(character.height / 1024) * 100}%`,
-                  }}
-                />
-              ))}
-              {activeTargetId !== null && (
+              <button id="game-photo-btn" onClick={handleMouseClick}>
+                <img src={gamePhotoImage} alt="City park festival scene" />
+              </button>
+              {clickPosition !== null && (
                 <select
-                 ref={menuRef}
+                ref={menuRef}
+                onChange={handleCharacterChoice}
+                  className="character-menu"
+                  defaultValue=""
+                  style={{
+                    left: `${clickPosition.x * 100}%`,
+                    top: `${clickPosition.y * 100}%`,
+                  }}
+                >
+                  <option value="" disabled>
+                    Choose a character
+                  </option>
+                  {characters.map((character) => (
+                    <option key={character.id} value={character.id}>
+                      {character.name}
+                    </option>
+                  ))}
+                </select>
+              )}
+              {/* {activeTargetId !== null && (
+                <select
+                  ref={menuRef}
                   className="character-menu"
                   defaultValue=""
                   onChange={(event) =>
@@ -101,7 +139,7 @@ function Game() {
                 >
                   {message}
                 </div>
-              )}
+              )} */}
             </div>
           </div>
           <div className="game-tagging-info">

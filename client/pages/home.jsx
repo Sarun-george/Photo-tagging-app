@@ -1,9 +1,10 @@
-import { useRef } from "react";
+import { useRef, useState, useEffect } from "react";
 import GamePhoto from "../components/game_photo.jsx";
 
 
 function Home() {
   const dialogRef = useRef(null)
+  const [message, setMessage] = useState("");
   return (
     <div>
       <div className="home-container">
@@ -16,6 +17,14 @@ function Home() {
         </div>
         <div className="game-photos">
           <GamePhoto />
+          {/* {useEffect(() => {
+            {fetch("http://localhost:5000/api/db-health")
+            .then((response) => response.json())
+            .then((data) => {
+              setMessage(data.message);
+            })}
+          }, [])}
+          <p>{message}</p> */}
         </div>
       </div>
     </div>
