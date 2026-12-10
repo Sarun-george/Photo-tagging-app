@@ -21,6 +21,7 @@ app.use(
   }),
 );
 
+
 // Health check endpoint
 app.get("/api/health", (req, res) => {
   res.status(200).json({
@@ -38,6 +39,42 @@ app.get("/api/db-health", async (req, res) => {
     res.status(500).json({
       status: "error",
       message: "Database connection failed",
+    });
+  }
+});
+
+app.post("/api/validate-guess", async (req, res) => {
+  try {
+    const { characterId, x, y } = req.body;
+    const clickX = x * 1536;
+    const clickY = y * 1024;
+    const result = await pool.query(
+      "SELECT left_ratio, top_ratio, width_ratio, height_ratio FROM character_targets WHERE char_id = $1",
+      [characterId]
+    );
+    const target = result.rows[0];
+
+if (!target) {
+  return res.status(404).json({ correct: false });
+}
+
+const left = Number(target.left_ratio);
+const top = Number(target.top_ratio);
+const width = Number(target.width_ratio);
+const height = Number(target.height_ratio);
+
+const correct =
+  clickX >= left &&
+  clickX <= left + width &&
+  clickY >= top &&
+  clickY <= top + height;
+  
+res.json({ correct });
+  } catch (error) {
+    console.error("Error fetching guesses:", error.message);
+    res.status(500).json({
+      status: "error",
+      message: "Could not fetch guesses",
     });
   }
 });
