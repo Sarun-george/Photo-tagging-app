@@ -5,6 +5,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 function Game() {
   const [message, setMessage] = useState("");
   const [clickPosition, setClickPosition] = useState(null);
+  const [markers, setMarkers] = useState([]);
   const closeDropdown = useCallback(() => {
   setClickPosition(null);
 }, []);
@@ -17,13 +18,34 @@ function Game() {
     setClickPosition({ x, y });
   }
 
+  function markerPosition(marker) {
+    if (marker === null) return null;
+
+    const left = marker.x * 100;
+    const top = marker.y * 100;
+  
+    return (
+      <span
+        key={marker.characterId}
+        className="found-marker"
+        style={{
+          left: `${left}%`,
+          top: `${top}%`,
+        }}
+      >
+        ✓
+      </span>
+    );
+  }
+
  async function handleCharacterChoice(event) {
   const characterId = Number(event.target.value);
+  console.log("Selected character ID:", characterId);
 
   if (clickPosition === null) return;
 
   try {
-    const response = await fetch("http://localhost:5000/api/guesses", {
+    const response = await fetch("http://localhost:5000/api/validate-guess", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -42,6 +64,16 @@ function Game() {
     }
 
     setMessage(result.correct ? "Correct!" : "Try again");
+    if (result.correct) {
+  setMarkers((currentMarkers) => [
+    ...currentMarkers,
+    {
+      characterId,
+      x: clickPosition.x,
+      y: clickPosition.y,
+    },
+  ]);
+}
   } catch (error) {
     console.error(error);
     setMessage("Could not validate the guess");
@@ -110,26 +142,6 @@ function Game() {
                   ))}
                 </select>
               )}
-              {/* {activeTargetId !== null && (
-                <select
-                  ref={menuRef}
-                  className="character-menu"
-                  defaultValue=""
-                  onChange={(event) =>
-                    characterChoice(Number(event.target.value))
-                  }
-                >
-                  <option value="" disabled>
-                    Choose a character
-                  </option>
-
-                  {characters.map((character) => (
-                    <option key={character.id} value={character.id}>
-                      {character.name}
-                    </option>
-                  ))}
-                </select>
-              )}
               {message && (
                 <div
                   className={`game-feedback ${
@@ -139,7 +151,9 @@ function Game() {
                 >
                   {message}
                 </div>
-              )} */}
+              )} 
+              {markers.map(markerPosition)}
+              {console.log("Markers:", markers)}
             </div>
           </div>
           <div className="game-tagging-info">

@@ -233,6 +233,22 @@ hr{
   background: #c62828;
 }
 
+.found-marker {
+  position: absolute;
+  z-index: 5;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #2e7d32;
+  color: white;
+  font-size: 22px;
+  font-weight: bold;
+  pointer-events: none;
+}
+
 @media (max-width: 800px){
     .main-game-tag{
         grid-template-columns: minmax(0, 1fr);
