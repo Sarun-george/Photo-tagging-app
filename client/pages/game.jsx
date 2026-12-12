@@ -7,8 +7,8 @@ function Game() {
   const [clickPosition, setClickPosition] = useState(null);
   const [markers, setMarkers] = useState([]);
   const closeDropdown = useCallback(() => {
-  setClickPosition(null);
-}, []);
+    setClickPosition(null);
+  }, []);
 
   function handleMouseClick(mouseClick) {
     const bounds = mouseClick.currentTarget.getBoundingClientRect();
@@ -23,7 +23,7 @@ function Game() {
 
     const left = marker.x * 100;
     const top = marker.y * 100;
-  
+
     return (
       <span
         key={marker.characterId}
@@ -37,51 +37,62 @@ function Game() {
       </span>
     );
   }
+     
 
- async function handleCharacterChoice(event) {
-  const characterId = Number(event.target.value);
-  console.log("Selected character ID:", characterId);
+  async function handleCharacterChoice(event) {
+    const characterId = Number(event.target.value);
+    console.log("Selected character ID:", characterId);
 
-  if (clickPosition === null) return;
+    if (clickPosition === null) return;
 
-  try {
-    const response = await fetch("http://localhost:5000/api/validate-guess", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        characterId,
-        x: clickPosition.x,
-        y: clickPosition.y,
-      }),
-    });
+    try {
+      const response = await fetch("http://localhost:5000/api/validate-guess", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          characterId,
+          x: clickPosition.x,
+          y: clickPosition.y,
+        }),
+      });
 
-    const result = await response.json();
+      const result = await response.json();
 
-    if (!response.ok) {
-      throw new Error(result.message || "Could not check the guess");
+      if (!response.ok) {
+        throw new Error(result.message || "Could not check the guess");
+      }
+
+      setMessage(result.correct ? "Correct!" : "Try again");
+      if (result.correct) {
+        setMarkers((currentMarkers) => {
+          if (
+            currentMarkers.some((marker) => marker.characterId === characterId)
+          )
+            return currentMarkers; // Character already found, do not add duplicate
+
+          return [
+            ...currentMarkers,
+            {
+              characterId,
+              x: clickPosition.x,
+              y: clickPosition.y,
+            },
+          ];
+        });
+      }
+    } catch (error) {
+      console.error(error);
+      setMessage("Could not validate the guess");
+    } finally {
+      closeDropdown();
     }
-
-    setMessage(result.correct ? "Correct!" : "Try again");
-    if (result.correct) {
-  setMarkers((currentMarkers) => [
-    ...currentMarkers,
-    {
-      characterId,
-      x: clickPosition.x,
-      y: clickPosition.y,
-    },
-  ]);
-}
-  } catch (error) {
-    console.error(error);
-    setMessage("Could not validate the guess");
-  } finally {
-    closeDropdown();
   }
-}
 
+//  useEffect(() => {
+//   console.log("Markers updated:", markers);
+// }, [markers]);
   const menuRef = useRef(null);
 
   useEffect(() => {
@@ -123,8 +134,8 @@ function Game() {
               </button>
               {clickPosition !== null && (
                 <select
-                ref={menuRef}
-                onChange={handleCharacterChoice}
+                  ref={menuRef}
+                  onChange={handleCharacterChoice}
                   className="character-menu"
                   defaultValue=""
                   style={{
@@ -151,9 +162,8 @@ function Game() {
                 >
                   {message}
                 </div>
-              )} 
+              )}
               {markers.map(markerPosition)}
-              {console.log("Markers:", markers)}
             </div>
           </div>
           <div className="game-tagging-info">
