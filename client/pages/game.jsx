@@ -9,6 +9,7 @@ function Game() {
   const closeDropdown = useCallback(() => {
     setClickPosition(null);
   }, []);
+  const gameComplete = markers.length === characters.length;
 
   function handleMouseClick(mouseClick) {
     const bounds = mouseClick.currentTarget.getBoundingClientRect();
@@ -37,7 +38,6 @@ function Game() {
       </span>
     );
   }
-     
 
   async function handleCharacterChoice(event) {
     const characterId = Number(event.target.value);
@@ -90,9 +90,9 @@ function Game() {
     }
   }
 
-//  useEffect(() => {
-//   console.log("Markers updated:", markers);
-// }, [markers]);
+  //  useEffect(() => {
+  //   console.log("Markers updated:", markers);
+  // }, [markers]);
   const menuRef = useRef(null);
 
   useEffect(() => {
@@ -164,6 +164,16 @@ function Game() {
                 </div>
               )}
               {markers.map(markerPosition)}
+              {gameComplete && (
+                <div className="game-modal-backdrop">
+                  <div className="game-modal">
+                    <h2>Game complete!</h2>
+                    <p>Enter your name for the leaderboard.</p>
+                    <input type="text" placeholder="Your name" />
+                  </div>
+                  <button>Submit</button>
+                </div>
+              )}
             </div>
           </div>
           <div className="game-tagging-info">
