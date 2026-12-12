@@ -6,10 +6,21 @@ function Game() {
   const [message, setMessage] = useState("");
   const [clickPosition, setClickPosition] = useState(null);
   const [markers, setMarkers] = useState([]);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const closeDropdown = useCallback(() => {
     setClickPosition(null);
   }, []);
   const gameComplete = markers.length === characters.length;
+  
+  useEffect(() => {
+  if (gameComplete) return;
+
+  const timerId = setInterval(() => {
+    setElapsedSeconds((seconds) => seconds + 1);
+  }, 1000);
+
+  return () => clearInterval(timerId);
+}, [gameComplete]);
 
   function handleMouseClick(mouseClick) {
     const bounds = mouseClick.currentTarget.getBoundingClientRect();
@@ -179,7 +190,7 @@ function Game() {
           <div className="game-tagging-info">
             <div className="game-timer">
               <p>
-                Timer: <span id="timer">60</span> seconds
+                Timer: <span id="timer">{elapsedSeconds}</span> seconds
               </p>
             </div>
             <div className="game-leaderboard">
