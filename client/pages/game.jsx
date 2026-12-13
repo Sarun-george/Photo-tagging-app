@@ -9,6 +9,7 @@ function Game() {
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [playerName, setPlayerName] = useState("");
   const [leaderboard, setLeaderboard] = useState([]);
+  const [endGame, setEndGame] = useState(false);
   const closeDropdown = useCallback(() => {
     setClickPosition(null);
   }, []);
@@ -125,7 +126,8 @@ function Game() {
 
   async function LeaderboardSubmit(event) {
     event.preventDefault();
-
+     
+    try {
     const response = await fetch("http://localhost:5000/api/leaderboard", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -134,12 +136,23 @@ function Game() {
         duration_seconds: elapsedSeconds,
       }),
     });
+  
 
     const result = await response.json();
 
     if (!response.ok) {
       throw new Error(result.message || "Could not save score");
     }
+
+    setEndGame(true);
+    
+    loadLeaderboard().catch((error) => {
+      console.error("Error loading leaderboard:", error);
+    });
+  }
+  catch (error) {
+    console.error("Error submitting leaderboard:", error);
+   }
   }
 
   const loadLeaderboard = useCallback(async () => {
@@ -208,7 +221,7 @@ function Game() {
                 </div>
               )}
               {markers.map(markerPosition)}
-              {gameComplete && (
+              {gameComplete && !endGame &&(
                 <div className="game-modal-backdrop">
                   <div className="game-modal">
                     <h2>Game complete!</h2>
