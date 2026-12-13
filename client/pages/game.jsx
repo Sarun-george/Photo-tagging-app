@@ -7,20 +7,22 @@ function Game() {
   const [clickPosition, setClickPosition] = useState(null);
   const [markers, setMarkers] = useState([]);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [playerName, setPlayerName] = useState("");
+  const [leaderboard, setLeaderboard] = useState([]);
   const closeDropdown = useCallback(() => {
     setClickPosition(null);
   }, []);
   const gameComplete = markers.length === characters.length;
-  
+
   useEffect(() => {
-  if (gameComplete) return;
+    if (gameComplete) return;
 
-  const timerId = setInterval(() => {
-    setElapsedSeconds((seconds) => seconds + 1);
-  }, 1000);
+    const timerId = setInterval(() => {
+      setElapsedSeconds((seconds) => seconds + 1);
+    }, 1000);
 
-  return () => clearInterval(timerId);
-}, [gameComplete]);
+    return () => clearInterval(timerId);
+  }, [gameComplete]);
 
   function handleMouseClick(mouseClick) {
     const bounds = mouseClick.currentTarget.getBoundingClientRect();
@@ -121,6 +123,37 @@ function Game() {
     };
   }, [clickPosition]);
 
+  async function LeaderboardSubmit(event) {
+    event.preventDefault();
+
+    const response = await fetch("http://localhost:5000/api/leaderboard", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        player_name: playerName.trim(),
+        duration_seconds: elapsedSeconds,
+      }),
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.message || "Could not save score");
+    }
+  }
+
+  const loadLeaderboard = useCallback(async () => {
+    const response = await fetch("http://localhost:5000/api/leaderboard");
+    if (!response.ok) throw new Error("Could not load leaderboard");
+
+    const entries = await response.json();
+    setLeaderboard(entries);
+  }, []);
+
+  useEffect(() => {
+    loadLeaderboard().catch(console.error);
+  }, [loadLeaderboard]);
+
   return (
     <div>
       <div className="game-header">
@@ -180,9 +213,16 @@ function Game() {
                   <div className="game-modal">
                     <h2>Game complete!</h2>
                     <p>Enter your name for the leaderboard.</p>
-                    <input type="text" placeholder="Your name" />
+                    <form onSubmit={LeaderboardSubmit}>
+                      <input
+                        value={playerName}
+                        onChange={(event) => setPlayerName(event.target.value)}
+                        placeholder="Your name"
+                        required
+                      />
+                      <button type="submit">Submit</button>
+                    </form>
                   </div>
-                  <button>Submit</button>
                 </div>
               )}
             </div>
@@ -196,6 +236,13 @@ function Game() {
             <div className="game-leaderboard">
               <h3>Leaderboard</h3>
               <hr className="leaderboard-hr" />
+              <ul>
+                {leaderboard.map((entry) => (
+                  <li key={entry.id}>
+                    {entry.player_name} - {entry.duration_seconds} second
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </div>

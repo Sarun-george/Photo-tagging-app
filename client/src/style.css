@@ -177,6 +177,12 @@ hr{
     background-color: black;
 }
 
+.game-leaderboard ul {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+}
+
 .character-target {
   position: absolute;
   padding: 0;
@@ -289,6 +295,34 @@ hr{
 .game-modal input:focus-visible {
   outline: 3px solid #3d2500;
   outline-offset: 2px;
+}
+
+.game-modal button {
+  display: block;
+  width: 100%;
+  margin-top: 16px;
+  padding: 12px 16px;
+  border: 2px solid #a84400;
+  border-radius: 8px;
+  background: #cc5803;
+  color: #fff8e8;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.game-modal button:hover {
+  background: #a84400;
+}
+
+.game-modal button:active {
+  transform: translateY(1px);
+}
+
+.game-modal button:focus-visible {
+  outline: 3px solid #3d2500;
+  outline-offset: 3px;
 }
 
 @media (max-width: 800px){
