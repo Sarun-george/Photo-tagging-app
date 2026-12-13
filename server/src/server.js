@@ -79,6 +79,39 @@ res.json({ correct });
   }
 });
 
+app.get("/api/leaderboard", async (req, res) => {
+  try {
+    const result = await pool.query(
+      "SELECT player_name, duration_seconds FROM leaderboard ORDER BY duration_seconds ASC LIMIT 10"
+    );
+    res.json(result.rows);
+  } catch (error) {
+    console.error("Error fetching leaderboard:", error.message);
+    res.status(500).json({
+      status: "error",
+      message: "Could not fetch leaderboard",
+    });
+  }
+});
+
+app.post("/api/leaderboard", async (req, res) => {
+  try {
+    const { player_name, duration_seconds } = req.body;
+    await pool.query(
+      "INSERT INTO leaderboard (player_name, duration_seconds) VALUES ($1, $2)",
+      [player_name, duration_seconds]
+    );
+    res.status(201).json({ message: "Leaderboard entry added" });
+  } catch (error) {
+    console.error("Error adding to leaderboard:", error.message);
+    res.status(500).json({
+      status: "error",
+      message: "Could not add to leaderboard",
+    });
+  }
+});
+
+
 // Start server
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
