@@ -82,7 +82,7 @@ res.json({ correct });
 app.get("/api/leaderboard", async (req, res) => {
   try {
     const result = await pool.query(
-      "SELECT player_name, duration_seconds FROM leaderboard ORDER BY duration_seconds ASC LIMIT 10"
+      "SELECT id, player_name, duration_seconds FROM leaderboard ORDER BY duration_seconds ASC LIMIT 10"
     );
     res.json(result.rows);
   } catch (error) {
