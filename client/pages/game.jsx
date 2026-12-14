@@ -60,7 +60,7 @@ function Game() {
     if (clickPosition === null) return;
 
     try {
-      const response = await fetch("http://localhost:5000/api/validate-guess", {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/validate-guess`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -128,7 +128,7 @@ function Game() {
     event.preventDefault();
      
     try {
-    const response = await fetch("http://localhost:5000/api/leaderboard", {
+    const response = await fetch(`${import.meta.env.VITE_API_URL}/api/leaderboard`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -156,7 +156,7 @@ function Game() {
   }
 
   const loadLeaderboard = useCallback(async () => {
-    const response = await fetch("http://localhost:5000/api/leaderboard");
+    const response = await fetch(`${import.meta.env.VITE_API_URL}/api/leaderboard`);
     if (!response.ok) throw new Error("Could not load leaderboard");
 
     const entries = await response.json();
