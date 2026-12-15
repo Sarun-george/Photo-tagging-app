@@ -17,7 +17,10 @@ app.use(express.json());
 
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin:[
+      "http://localhost:5173",
+      "https://photo-tagging-app-1-bj2a.onrender.com"
+    ],
   }),
 );
 
